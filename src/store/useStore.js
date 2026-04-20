@@ -42,7 +42,9 @@ const initialState = {
     A: { id: 'A', name: 'Account 1' },
     B: { id: 'B', name: 'Account 2' }
   },
-  cloudStatus: 'Local only'
+  cloudStatus: 'Local only',
+  user: null,
+  household: null
 };
 
 let syncTimer = null;
@@ -53,6 +55,112 @@ export const useStore = create(
       ...initialState,
 
       setCloudStatus: (status) => set({ cloudStatus: status }),
+
+      // Auth functions
+      login: async (email, password) => {
+        const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+        return data.user;
+      },
+
+      signup: async (email, password, name) => {
+        const { data, error } = await supabase.auth.signUp({ email, password });
+        if (error) throw error;
+        // Create profile
+        if (data.user) {
+          await supabase.from('profiles').upsert({ id: data.user.id, name });
+        }
+        return data.user;
+      },
+
+      logout: async () => {
+        const { error } = await supabase.auth.signOut();
+        if (error) throw error;
+        set({ user: null, household: null });
+      },
+
+      setUser: (user) => set({ user }),
+
+      setHousehold: (household) => set({ household }),
+
+      createHousehold: async (name) => {
+        if (!get().user) throw new Error('Not logged in');
+        const inviteCode = generateId();
+        const { data, error } = await supabase
+          .from('households')
+          .insert({ name, invite_code: inviteCode, created_by: get().user.id })
+          .select()
+          .single();
+        if (error) throw error;
+        // Add user to household
+        await supabase.from('user_households').insert({ user_id: get().user.id, household_id: data.id, role: 'admin' });
+        set({ household: data });
+        await get().loadHouseholdMembers();
+        get().initCloud();
+        return data;
+      },
+
+      joinHousehold: async (inviteCode) => {
+        if (!get().user) throw new Error('Not logged in');
+        const { data: household, error } = await supabase
+          .from('households')
+          .select('*')
+          .eq('invite_code', inviteCode)
+          .single();
+        if (error) throw error;
+        // Add user to household
+        await supabase.from('user_households').insert({ user_id: get().user.id, household_id: household.id, role: 'member' });
+        set({ household });
+        await get().loadHouseholdMembers();
+        get().initCloud();
+        return household;
+      },
+
+      loadHousehold: async () => {
+        if (!get().user) return;
+        const { data, error } = await supabase
+          .from('user_households')
+          .select('household_id, households(*)')
+          .eq('user_id', get().user.id)
+          .single();
+        if (error) {
+          // No household yet
+          set({ household: null });
+          return;
+        }
+        set({ household: data.households });
+        await get().loadHouseholdMembers();
+        get().initCloud(); // Load data after household is set
+      },
+
+      loadHouseholdMembers: async () => {
+        if (!get().household) return;
+        const { data, error } = await supabase
+          .from('user_households')
+          .select('user_id, role, profiles(name)')
+          .eq('household_id', get().household.id);
+        if (error) return;
+        const users = {};
+        data.forEach(item => {
+          users[item.user_id] = { id: item.user_id, name: item.profiles?.name || item.user_id, role: item.role };
+        });
+        set({ users });
+        // Set activeUser to current user if not set
+        if (!get().activeUser || !users[get().activeUser]) {
+          set({ activeUser: get().user.id });
+        }
+      },
+
+      initAuth: () => {
+        supabase.auth.onAuthStateChange(async (event, session) => {
+          if (session?.user) {
+            get().setUser(session.user);
+            await get().loadHousehold();
+          } else {
+            set({ user: null, household: null });
+          }
+        });
+      },
 
       updateState: (mod) => {
         set((state) => ({ ...state, ...mod }));
@@ -112,7 +220,7 @@ export const useStore = create(
               users: get().users
             };
             const payload = {
-              household_id: config.householdId,
+              household_id: get().household?.id || config.householdId,
               data: dataToSave,
               updated_at: new Date().toISOString()
             };
@@ -133,7 +241,7 @@ export const useStore = create(
           const { data, error } = await supabase
             .from('app_state')
             .select('data')
-            .eq('household_id', config.householdId)
+            .eq('household_id', get().household?.id || config.householdId)
             .maybeSingle();
           if (error) throw error;
           

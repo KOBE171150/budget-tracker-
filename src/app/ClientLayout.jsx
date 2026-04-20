@@ -7,12 +7,14 @@ import { useStore } from "../store/useStore";
 
 export default function ClientLayout({ children }) {
   const initCloud = useStore(state => state.initCloud);
+  const initAuth = useStore(state => state.initAuth);
   const [mounted, setMounted] = useState(false);
   
   useEffect(() => {
     setMounted(true);
+    initAuth();
     initCloud();
-  }, [initCloud]);
+  }, [initAuth, initCloud]);
 
   if (!mounted) return null; // Avoid hydration mismatch
 

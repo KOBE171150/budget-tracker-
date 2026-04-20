@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Family Home App</title>
+<style>
+/* Reset & Base */
+:root {
+  --bg-base: #f7f7f7;
+  --bg-elevated: #ffffff;
+  --surface: #ffffff;
+  --surface-soft: #f2f2f2;
+  --ink: #111111;
+  --ink-sub: #555555;
+  --muted: #888888;
+  --accent: #111111;
+  --accent-soft: #555555;
+  --danger: #d9534f;
+  --success: #5cb85c;
+  --border: rgba(0,0,0,0.05);
+  --shadow: 0 10px 30px rgba(0,0,0,0.03);
+  --hero-text: #ffffff;
+}
+[data-theme="dark"] {
+  --bg-base: #0c0c0c;
+  --bg-elevated: #151515;
+  --surface: #1e1e1e;
+  --surface-soft: #282828;
+  --ink: #ffffff;
+  --ink-sub: #bbbbbb;
+  --muted: #777777;
+  --accent: #ffffff;
+  --accent-soft: #888888;
+  --danger: #ff6b6b;
+  --success: #69dbb6;
+  --border: rgba(255,255,255,0.05);
+  --shadow: 0 10px 30px rgba(0,0,0,0.3);
+  --hero-text: #000000;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; -webkit-tap-highlight-color: transparent; }
+body {
+  background: var(--bg-base);
+  color: var(--ink);
+  min-height: 100vh;
+  padding-bottom: calc(120px + env(safe-area-inset-bottom, 20px));
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+.app-container { max-width: 600px; margin: 0 auto; padding: 20px 16px 12px; }
+main { padding-bottom: 8px; }
+
+/* Cards & Components */
+.card {
+  background: var(--surface); border-radius: 24px; border: 1px solid var(--border); box-shadow: var(--shadow);
+  padding: 20px; margin-bottom: 24px; color: var(--ink); transition: 0.3s;
+}
+.hero-card {
+  background: var(--accent); color: var(--hero-text); border-radius: 28px;
+  border: 1px solid var(--border); box-shadow: var(--shadow); padding: 28px;
+}
+.hero-card .home-muted { color: var(--hero-text) !important; opacity: 0.8 !important; }
+.hero-card div { color: var(--hero-text) !important; }
+.interactive { transition: transform 0.2s ease-out, opacity 0.2s; cursor: pointer; }
+.interactive:active { transform: scale(0.98); opacity: 0.9; }
+
+/* Inputs & Buttons */
+.input-light {
+  border: 1px solid var(--border); background: var(--surface-soft); border-radius: 14px;
+  padding: 14px; font-size: 15px; outline: none; transition: 0.2s; width: 100%; color: var(--ink);
+}
+.input-light:focus { border-color: var(--accent); }
+.input-light::placeholder { color: var(--muted); }
+.btn-dark {
+  background: var(--accent); color: var(--bg-base); border: none; border-radius: 14px;
+  padding: 0 18px; font-size: 15px; font-weight: 700; box-shadow: var(--shadow);
+}
+.btn-dark:hover { opacity: 0.9; }
+
+/* Tab Bar */
+.tab-bar {
+  position: fixed; bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  left: 20px; right: 20px; height: 72px; background: var(--surface); border-radius: 36px;
+  border: 1px solid var(--border); box-shadow: var(--shadow); display: flex;
+  justify-content: space-around; align-items: center; padding: 0 12px; z-index: 1000; transition: 0.3s;
+}
+.tab {
+  position: relative; overflow: hidden; color: var(--muted); display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 600;
+  text-decoration: none; background: transparent; border: none; cursor: pointer;
+  transition: 0.3s; padding: 10px 12px; border-radius: 16px; width: 64px;
+}
+.tab span { display: none; }
+.tab svg { width: 24px; height: 24px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.tab.active { color: var(--accent); }
+
+.chip { background: var(--surface-soft); color: var(--ink); padding: 8px 20px; border-radius: 24px; font-size: 14px; font-weight: 600; border: 1px solid var(--border); box-shadow: none; }
+.chip.active { background: var(--accent); color: var(--bg-base); border-color: transparent; }
+.progress-bg { height: 8px; background: var(--border); border-radius: 4px; overflow: hidden; margin-top: 6px; }
+.progress-fill { height: 100%; background: var(--hero-text); border-radius: 4px; transition: width 0.4s; }
+.checkbox { width: 24px; height: 24px; border-radius: 8px; border: 2px solid var(--border); display: flex; align-items: center; justify-content: center; color: transparent; font-size: 14px; transition: 0.2s; cursor: pointer; }
+.checkbox.checked { background: var(--accent); border-color: var(--accent); color: var(--bg-base); }
+h1, h2, h3 { color: var(--ink); letter-spacing: -0.02em; font-weight: 700; }
+.bank-top { margin-bottom: 18px; }
+.bank-topbar { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+.bank-avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--surface); border: 1px solid var(--border); color: var(--ink); display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; box-shadow: var(--shadow); }
+.bank-search { flex: 1; height: 40px; border-radius: 20px; background: var(--surface); border: 1px solid var(--border); color: var(--ink); padding: 0 14px; font-size: 14px; outline: none; box-shadow: var(--shadow); }
+.bank-search::placeholder { color: var(--muted); }
+.bank-icon { width: 40px; height: 40px; border-radius: 50%; background: var(--surface); border: 1px solid var(--border); color: var(--ink); display: flex; align-items: center; justify-content: center; font-size: 18px; cursor: pointer; box-shadow: var(--shadow); transition: 0.2s; }
+.bank-icon:active { transform: scale(0.95); }
+.home-wallet { border-radius: 26px; padding: 20px; margin-bottom: 14px; background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow); color: var(--ink); }
+.home-muted { color: var(--muted); font-size:13px; }
+.home-wallet-amount { font-size: 40px; font-weight: 800; letter-spacing: -0.03em; margin: 12px 0 4px; }
+.home-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 14px; }
+.home-mini { border-radius: 18px; padding: 14px; background: var(--surface); border: 1px solid var(--border); color: var(--ink); box-shadow: var(--shadow); }
+.home-mini-title { font-size: 12px; color: var(--muted); }
+.home-mini-amount { margin-top: 8px; font-size: 19px; font-weight: 700; }
+.service-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 14px; }
+.service-tile { border-radius: 18px; padding: 14px; min-height: 82px; background: var(--surface); border: 1px solid var(--border); color: var(--ink); box-shadow: var(--shadow); }
+.service-icon { width: 34px; height: 34px; border-radius: 10px; background: var(--surface-soft); display: flex; align-items: center; justify-content: center; font-size: 16px; margin-bottom: 8px; }
+.home-panel { border-radius: 20px; padding: 16px; margin-bottom: 14px; background: var(--surface); border: 1px solid var(--border); color: var(--ink); box-shadow: var(--shadow); }
+.home-list-item { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
+.home-list-item:last-child { border-bottom: 1px solid var(--border); }
+.dark-segment { display:flex; background: var(--surface-soft); border: 1px solid var(--border); border-radius: 16px; padding: 4px; margin-bottom: 16px; }
+.dark-segment-item { flex: 1; text-align: center; padding: 8px; border-radius: 12px; color: var(--ink-sub); font-weight: 500; font-size: 14px; transition: 0.2s; }
+.dark-segment-item.active { background: var(--accent); color: var(--bg-base); font-weight: 600; box-shadow: var(--shadow); }
+.chat-shell { display:flex; flex-direction:column; height:100%; }
+.chat-list { display:flex; flex-direction:column; gap:10px; margin-bottom:14px; max-height: calc(100vh - 290px); overflow-y:auto; padding-right:4px; }
+.chat-row { display:flex; align-items:flex-end; gap:8px; }
+.chat-row.mine { justify-content:flex-end; }
+.chat-row.theirs { justify-content:flex-start; }
+.chat-avatar { width:28px; height:28px; border-radius:14px; background: var(--surface); border:1px solid var(--border); color: var(--ink); display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; flex-shrink:0; }
+.chat-bubble { max-width:78%; padding:10px 12px; border-radius:18px; line-height:1.35; font-size:14px; border:1px solid var(--border); box-shadow: var(--shadow); }
+.chat-bubble.mine { background: var(--accent); color: var(--bg-base); border-bottom-right-radius:4px; }
+.chat-bubble.theirs { background: var(--surface); color: var(--ink); border-bottom-left-radius:4px; }
+.chat-img { width: 180px; max-width: 100%; border-radius: 12px; display:block; margin-top:8px; border:1px solid var(--border); }
+.chat-meta { margin-top:6px; font-size:11px; color: var(--muted); text-align:right; }
+.chat-composer { display:flex; gap:8px; margin-top:auto; align-items:center; }
+.chat-icon-btn { width:44px; height:44px; border-radius:50%; border:1px solid var(--border); background: var(--surface); color: var(--ink); display:flex; align-items:center; justify-content:center; font-size:17px; cursor:pointer; box-shadow: var(--shadow); }
+.chat-preview { margin-bottom:8px; padding:8px 10px; border-radius:12px; background: var(--surface); border:1px solid var(--border); color: var(--ink); font-size:12px; }
+</style>
+</head>
+<body>
+  <div class="app-container">
+    <header id="app-header"></header>
+    <main>
+      <div id="page-home" class="page"></div>
+      <div id="page-shopping" class="page"></div>
+      <div id="page-budget" class="page"></div>
+      <div id="page-chat" class="page"></div>
+      <div id="page-settings" class="page"></div>
+    </main>
+  </div>
+  <div class="tab-bar">
+    <button class="tab interactive" data-tab="home" onclick="switchTab('home')">
+      <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+      <span>Home</span>
+    </button>
+    <button class="tab interactive" data-tab="shopping" onclick="switchTab('shopping')">
+      <svg viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
+      <span>Shop</span>
+    </button>
+    <button class="tab interactive" data-tab="budget" onclick="switchTab('budget')">
+      <svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+      <span>Budget</span>
+    </button>
+    <button class="tab interactive" data-tab="chat" onclick="switchTab('chat')">
+      <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+      <span>Chat</span>
+    </button>
+    <button class="tab interactive" data-tab="settings" onclick="switchTab('settings')">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+      <span>Settings</span>
+    </button>
+  </div>
+
+<script src="./app.config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const q = sel => document.querySelector(sel);
+const qa = sel => document.querySelectorAll(sel);
+const formatMoney = (amount) => '¥' + parseInt(amount || 0).toLocaleString('en-US');
+function generateId() { return Math.random().toString(36).substr(2, 9); }
+function escapeHTML(str) {
+  if(!str) return '';
+  return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+function formatChatTime(ts) {
+  const d = new Date(ts || Date.now());
+  return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+}
+window.APP_CONFIG = window.APP_CONFIG || {
+  supabaseUrl: '',
+  supabaseAnonKey: '',
+  householdId: 'family-home-demo',
+  profileKey: 'A',
+  storageBucket: 'chat-images'
+};
+const cloud = {
+  client: null,
+  enabled: false,
+  status: 'Local only',
+  syncTimer: null,
+  booted: false
+};
+function getCloudConfig() {
+  const cfg = window.APP_CONFIG || {};
+  return {
+    supabaseUrl: String(cfg.supabaseUrl || '').trim(),
+    supabaseAnonKey: String(cfg.supabaseAnonKey || '').trim(),
+    householdId: String(cfg.householdId || 'family-home-demo').trim(),
+    profileKey: String(cfg.profileKey || 'A').trim(),
+    storageBucket: String(cfg.storageBucket || 'chat-images').trim()
+  };
+}
+function getPersistedState() {
+  return {
+    activeUser: state.activeUser,
+    activeTab: state.activeTab,
+    budgetTabMode: state.budgetTabMode,
+    historyDate: state.historyDate,
+    budget: state.budget,
+    list: state.list,
+    emerg: state.emerg,
+    chat: state.chat,
+    users: state.users
+  };
+}
+function normalizeState(parsed) {
+  if (!parsed || typeof parsed !== 'object') return null;
+  if (parsed.list) parsed.list.forEach(i => { if (i.done && !i.dateBought) i.dateBought = new Date().toISOString(); });
+  if (!parsed.budgetTabMode) parsed.budgetTabMode = 'current';
+  if (!parsed.historyDate) parsed.historyDate = new Date().toISOString();
+  if (!Array.isArray(parsed.chat)) parsed.chat = [];
+  parsed.chat = parsed.chat.map((msg) => ({
+    id: msg.id || generateId(),
+    uid: msg.uid || 'A',
+    txt: typeof msg.txt === 'string' ? msg.txt : '',
+    t: msg.t || Date.now(),
+    imgs: Array.isArray(msg.imgs) ? msg.imgs : []
+  }));
+  return parsed;
+}
+async function initCloud() {
+  const cfg = getCloudConfig();
+  if (!cfg.supabaseUrl || !cfg.supabaseAnonKey || !window.supabase || !window.supabase.createClient) {
+    cloud.status = 'Local only';
+    return;
+  }
+  cloud.client = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey);
+  cloud.enabled = true;
+  cloud.status = 'Connecting...';
+  renderHeader();
+  try {
+    const { data, error } = await cloud.client
+      .from('app_state')
+      .select('data')
+      .eq('household_id', cfg.householdId)
+      .maybeSingle();
+    if (error) throw error;
+    if (data && data.data) {
+      const remoteState = normalizeState(data.data);
+      if (remoteState) {
+        state = { ...state, ...remoteState, activeUser: cfg.profileKey || remoteState.activeUser || 'A' };
+        localStorage.setItem('fam_v5', JSON.stringify(getPersistedState()));
+      }
+    } else {
+      await saveRemoteState(true);
+    }
+    cloud.status = 'Cloud sync on';
+  } catch (err) {
+    console.error('Supabase init failed', err);
+    cloud.status = 'Sync error';
+  }
+}
+function queueRemoteSave() {
+  if (!cloud.enabled) return;
+  clearTimeout(cloud.syncTimer);
+  cloud.syncTimer = setTimeout(() => {
+    saveRemoteState();
+  }, 500);
+}
+async function saveRemoteState(isFirstSync = false) {
+  if (!cloud.enabled || !cloud.client) return;
+  const cfg = getCloudConfig();
+  try {
+    const payload = {
+      household_id: cfg.householdId,
+      data: getPersistedState(),
+      updated_at: new Date().toISOString()
+    };
+    const { error } = await cloud.client.from('app_state').upsert(payload, { onConflict: 'household_id' });
+    if (error) throw error;
+    cloud.status = isFirstSync ? 'Cloud sync on' : 'Saved to cloud';
+    renderHeader();
+  } catch (err) {
+    console.error('Supabase save failed', err);
+    cloud.status = 'Sync error';
+    renderHeader();
+  }
+}
+async function uploadChatImages(files) {
+  if (!files.length) return [];
+  if (!cloud.enabled || !cloud.client) {
+    return Promise.all(files.map((file) => new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.readAsDataURL(file);
+    })));
+  }
+  const cfg = getCloudConfig();
+  const uploaded = [];
+  for (const file of files) {
+    const ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
+    const path = `${cfg.householdId}/${Date.now()}-${generateId()}.${ext}`;
+    const { error } = await cloud.client.storage.from(cfg.storageBucket).upload(path, file, { upsert: false });
+    if (error) throw error;
+    const { data } = cloud.client.storage.from(cfg.storageBucket).getPublicUrl(path);
+    uploaded.push(data.publicUrl);
+  }
+  return uploaded;
+}
+
+function getInitialState() {
+  try {
+    const s = localStorage.getItem('fam_v5');
+    if (s) {
+      const parsed = normalizeState(JSON.parse(s));
+      if (parsed && parsed.activeUser) return parsed;
+    }
+  } catch(e) {}
+  const cfg = getCloudConfig();
+  return {
+    activeUser: cfg.profileKey || 'A',
+    activeTab: 'home',
+    budgetTabMode: 'current',
+    historyDate: new Date().toISOString(),
+    budget: {
+      total: 300000,
+      savings: 50000,
+      fixed: [
+        { id: generateId(), name: 'Rent', icon: '🏠', amt: 100000 },
+        { id: generateId(), name: 'Utilities', icon: '⚡', amt: 15000 }
+      ]
+    },
+    list: [
+      { id: generateId(), name: 'Milk', price: 200, by: 'A', done: false, doneBy: null }
+    ],
+    emerg: [],
+    chat: [],
+    users: {
+      A: { id: 'A', name: 'Account 1' },
+      B: { id: 'B', name: 'Account 2' }
+    }
+  };
+}
+
+let state = getInitialState();
+let pendingChatImages = [];
+
+function updateState(mod = {}) {
+  state = { ...state, ...mod };
+  localStorage.setItem('fam_v5', JSON.stringify(getPersistedState()));
+  queueRemoteSave();
+  render();
+}
+
+function calcStats(targetDateStr = null) {
+  const target = targetDateStr ? new Date(targetDateStr) : new Date();
+  const y = target.getFullYear();
+  const m = target.getMonth();
+  const isTargetMonth = (isoStr) => { if(!isoStr) return false; const d = new Date(isoStr); return d.getFullYear() === y && d.getMonth() === m; };
+  const isHistory = targetDateStr !== null;
+
+  const fixedTotal = (state.budget.fixed || []).reduce((sum, item) => sum + Number(item.amt || 0), 0);
+  const boughtTotal = (state.list || []).filter(i => i.done && isTargetMonth(i.dateBought)).reduce((sum, item) => sum + Number(item.price || 0), 0);
+  const pendingTotal = isHistory ? 0 : (state.list || []).filter(i => !i.done).reduce((sum, item) => sum + Number(item.price || 0), 0);
+  const emergTotal = (state.emerg || []).filter(i => isTargetMonth(i.date)).reduce((sum, item) => sum + Number(item.amt || 0), 0);
+  const savings = Number(state.budget.savings) || 0;
+  const total = Number(state.budget.total) || 0;
+  
+  const remaining = total - fixedTotal - boughtTotal - emergTotal - savings;
+  const afterPending = remaining - pendingTotal;
+  const totalSpent = fixedTotal + boughtTotal + emergTotal;
+  const progressPercent = total > 0 ? Math.min(100, Math.max(0, ((total - remaining) / total) * 100)) : 0;
+  
+  return { total, savings, fixedTotal, boughtTotal, pendingTotal, emergTotal, remaining, afterPending, totalSpent, progressPercent };
+}
+
+function render() {
+  document.body.className = `tab-${state.activeTab}`;
+  renderHeader();
+  renderTabs();
+  
+  qa('.page').forEach(p => p.style.display = 'none');
+  const activePage = q(`#page-${state.activeTab}`);
+  if (activePage) {
+    activePage.style.display = 'block';
+    
+    if (state.activeTab === 'home') renderHome();
+    else if (state.activeTab === 'shopping') renderShopping();
+    else if (state.activeTab === 'budget') renderBudget();
+    else if (state.activeTab === 'chat') renderChat();
+    else if (state.activeTab === 'settings') renderSettings();
+  }
+}
+
+function renderHeader() {
+  const header = q('#app-header');
+  const activeName = state.users[state.activeUser]?.name || state.activeUser;
+  const initial = escapeHTML(activeName.charAt(0).toUpperCase());
+  
+  header.innerHTML = `
+    <div class="bank-top">
+      <div class="bank-topbar">
+        <div class="bank-avatar">${initial}</div>
+        <input class="bank-search" placeholder="Search" />
+        <div class="bank-icon interactive" id="theme-toggle" title="Toggle Theme">🔆</div>
+        <div class="bank-icon">⎘</div>
+        <div class="bank-icon">◌</div>
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <div>
+          <div style="font-size:18px; font-weight:700; color: var(--ink);">Family Home</div>
+          <div style="font-size:12px; color: var(--muted);">${escapeHTML(activeName)}</div>
+        </div>
+        <div class="chip" style="padding:8px 14px;">${escapeHTML(cloud.status)}</div>
+      </div>
+    </div>
+  `;
+}
+
+function renderTabs() {
+  qa('.tab').forEach(t => {
+    t.classList.toggle('active', t.dataset.tab === state.activeTab);
+  });
+}
+
+function renderHome() {
+  const stats = calcStats();
+  const page = q('#page-home');
+  
+  let currentRem = stats.remaining;
+  let pendingPreviewHTML = '';
+  const pendingItems = (state.list || []).filter(i => !i.done);
+  pendingItems.slice(0, 3).forEach(item => {
+    currentRem -= item.price;
+    pendingPreviewHTML += `
+      <div style="display: flex; justify-content: space-between; font-size: 14px; padding: 10px 0; border-bottom: 1px solid var(--border); align-items:center;">
+        <span style="font-weight:500;">${escapeHTML(item.name)}</span>
+        <div style="text-align:right;">
+          <div>${formatMoney(item.price)}</div>
+          <div style="font-size:11px; color: var(--ink);">After: ${formatMoney(currentRem)}</div>
+        </div>
+      </div>
+    `;
+  });
+  if (pendingItems.length === 0) pendingPreviewHTML = `<div style="color: var(--ink); font-size:13px; padding:8px 0;">No pending items</div>`;
+
+  const isTargetMonth = (isoStr) => { if(!isoStr) return false; const d = new Date(isoStr); const n = new Date(); return d.getFullYear() === n.getFullYear() && d.getMonth() === n.getMonth(); };
+
+  let boughtHTML = '';
+  const boughtItems = (state.list || []).filter(i => i.done && isTargetMonth(i.dateBought)).slice(-3).reverse();
+  boughtItems.forEach(item => {
+    boughtHTML += `
+      <div style="display: flex; justify-content: space-between; font-size: 14px; padding: 10px 0; border-bottom: 1px solid var(--border);">
+        <span style="color: var(--ink); text-decoration:line-through;">${escapeHTML(item.name)}</span>
+        <span style="color: var(--ink);">${formatMoney(item.price)}</span>
+      </div>
+    `;
+  });
+  if (boughtItems.length === 0) boughtHTML = `<div style="color: var(--ink); font-size:13px; padding:8px 0;">No recently bought items</div>`;
+
+  let emergHTML = '';
+  const currentEmerg = (state.emerg || []).filter(i => isTargetMonth(i.date));
+  currentEmerg.forEach(item => {
+    emergHTML += `
+      <div class="home-list-item">
+        <span>${escapeHTML(item.name)} <small class="home-muted">(${escapeHTML(state.users[item.by]?.name || item.by)})</small></span>
+        <span style="color: var(--ink); font-weight:600;">${formatMoney(item.amt)}</span>
+      </div>
+    `;
+  });
+
+  page.innerHTML = `
+    <div class="home-wallet interactive">
+      <div class="home-muted" style="font-size:14px; font-weight:600;">Wallet</div>
+      <div style="font-size:30px; font-weight:700; margin-top:2px;">Household Budget</div>
+      <div class="home-wallet-amount">${formatMoney(stats.remaining)}</div>
+      <div class="home-muted" style="font-size:13px;">Managed by ${escapeHTML(state.users[state.activeUser]?.name || 'Owner')}</div>
+      <div style="display:flex; justify-content:space-between; margin-top:14px; align-items:center;">
+         <span class="home-muted" style="font-size:13px;">After pending ${formatMoney(stats.afterPending)}</span>
+         <span style="font-size:13px; color: var(--ink);">Saving ${formatMoney(stats.savings)}</span>
+      </div>
+    </div>
+    
+    <div class="home-grid-2">
+      <div class="home-mini interactive">
+        <div class="home-mini-title">Spending</div>
+        <div class="home-mini-amount">${formatMoney(stats.totalSpent)}</div>
+      </div>
+      <div class="home-mini interactive">
+        <div class="home-mini-title">Cash Back / Save</div>
+        <div class="home-mini-amount" style="color: var(--ink);">${formatMoney(stats.savings)}</div>
+      </div>
+    </div>
+
+    <div class="service-grid">
+      <div class="service-tile interactive">
+        <div class="service-icon">🎓</div>
+        <div style="font-size:16px; font-weight:600;">Tips & Training</div>
+      </div>
+      <div class="service-tile interactive">
+        <div class="service-icon">▦</div>
+        <div style="font-size:16px; font-weight:600;">All Services</div>
+      </div>
+    </div>
+    
+    <div class="home-panel interactive">
+      <h3 style="font-size: 15px; margin-bottom: 6px; color: var(--ink);">Pending Shopping</h3>
+      ${pendingItems.length === 0 ? `<div class="home-muted" style="font-size:13px; padding:8px 0;">No pending items</div>` : pendingItems.slice(0, 3).map(item => `
+        <div class="home-list-item">
+          <span style="font-weight:500;">${escapeHTML(item.name)}</span>
+          <span>${formatMoney(item.price)}</span>
+        </div>
+      `).join('')}
+    </div>
+    
+    <div class="home-panel interactive">
+      <h3 style="font-size: 15px; margin-bottom: 6px; color: var(--ink);">Recently Bought</h3>
+      ${boughtItems.length === 0 ? `<div class="home-muted" style="font-size:13px; padding:8px 0;">No recently bought items</div>` : boughtItems.map(item => `
+        <div class="home-list-item">
+          <span class="home-muted" style="text-decoration:line-through;">${escapeHTML(item.name)}</span>
+          <span class="home-muted">${formatMoney(item.price)}</span>
+        </div>
+      `).join('')}
+    </div>
+    
+    <div class="home-panel">
+      <h3 style="font-size: 15px; margin-bottom: 6px; color: var(--ink);">Emergency / Unplanned</h3>
+      ${emergHTML}
+      <form id="form-emerg" style="display: flex; gap: 8px; margin-top: 16px;">
+        <input type="text" id="emerg-name" placeholder="E.g. Doctor" required class="input-light" style="flex: 1;">
+        <input type="number" id="emerg-amt" placeholder="¥ Amount" required class="input-light" style="width: 100px;">
+        <button type="submit" class="btn-dark interactive">Add</button>
+      </form>
+    </div>
+  `;
+  
+  q('#form-emerg').onsubmit = (e) => {
+    e.preventDefault();
+    const name = q('#emerg-name').value;
+    const amt = Number(q('#emerg-amt').value);
+    if(name && amt) {
+      state.emerg.push({id: generateId(), name, amt, date: new Date().toISOString(), by: state.activeUser});
+      updateState();
+    }
+  };
+}
+
+function renderShopping() {
+  const stats = calcStats();
+  const page = q('#page-shopping');
+  
+  let currentRem = stats.remaining;
+  let pendingHTML = '';
+  const pendingItems = (state.list || []).filter(i => !i.done);
+  
+  pendingItems.forEach(item => {
+    currentRem -= item.price;
+    const addedByName = state.users[item.by]?.name || item.by;
+    pendingHTML += `
+      <div class="interactive" style="display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border);">
+         <div class="checkbox" onclick="toggleItem('${item.id}')"></div>
+         <div style="flex: 1;" onclick="toggleItem('${item.id}')">
+           <div style="font-size: 16px; font-weight:500; color: var(--ink);">${escapeHTML(item.name)}</div>
+           <div style="font-size: 12px; color: var(--muted); margin-top:2px;">Added by ${escapeHTML(addedByName)} • After: ${formatMoney(currentRem)}</div>
+         </div>
+         <div style="font-weight: 600; font-size: 15px; color: var(--ink);">${formatMoney(item.price)}</div>
+         <button onclick="delItem('${item.id}')" style="background:none; border:none; color: var(--ink); padding:8px; font-size:16px; cursor:pointer;" class="interactive">×</button>
+      </div>
+    `;
+  });
+  if (pendingItems.length === 0) pendingHTML = `<div style="color: var(--muted); padding:16px 0; text-align:center; font-size:14px;">List is empty</div>`;
+
+  let boughtHTML = '';
+  const isTargetMonth = (isoStr) => { if(!isoStr) return false; const d = new Date(isoStr); const n = new Date(); return d.getFullYear() === n.getFullYear() && d.getMonth() === n.getMonth(); };
+  const boughtItems = (state.list || []).filter(i => i.done && isTargetMonth(i.dateBought));
+  boughtItems.forEach(item => {
+    const doneByName = state.users[item.doneBy]?.name || item.doneBy;
+    boughtHTML += `
+      <div style="display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border); opacity:0.68;">
+         <div class="checkbox checked" onclick="toggleItem('${item.id}')">✔</div>
+         <div style="flex: 1; cursor: pointer;" onclick="toggleItem('${item.id}')">
+           <div style="font-size: 16px; font-weight:500; text-decoration:line-through; color: var(--ink);">${escapeHTML(item.name)}</div>
+           <div style="font-size: 12px; color: var(--muted); margin-top:2px;">Bought by ${escapeHTML(doneByName)}</div>
+         </div>
+         <div style="font-weight: 600; font-size: 15px; text-decoration:line-through; color: var(--ink);">${formatMoney(item.price)}</div>
+         <button onclick="delItem('${item.id}')" style="background:none; border:none; color: var(--ink); padding:8px; font-size:16px; cursor:pointer;" class="interactive">×</button>
+      </div>
+    `;
+  });
+
+  page.innerHTML = `
+    <div class="card" style="padding:16px; text-align:center;">
+      <div style="font-size: 14px; color: var(--muted);">Pending Total: <b style="color: var(--ink); font-size:16px;">${formatMoney(stats.pendingTotal)}</b></div>
+      <div style="font-size: 13px; color: var(--muted); margin-top:4px;">Remaining after all: <span style="font-weight:500; color: var(--ink);">${formatMoney(stats.afterPending)}</span></div>
+    </div>
+    
+    <div class="card">
+      <h3 style="font-size: 16px; margin-bottom: 8px; border-bottom: 1px solid var(--border); padding-bottom:8px;">To Buy</h3>
+      ${pendingHTML}
+      <form id="form-add-item" style="display: flex; gap: 8px; margin-top: 16px;">
+        <input type="text" id="add-item-name" placeholder="Item name" required class="input-light" style="flex: 1;">
+        <input type="number" id="add-item-price" placeholder="¥ Price" required class="input-light" style="width: 100px;">
+        <button type="submit" class="btn-dark interactive">Add</button>
+      </form>
+    </div>
+    
+    ${boughtItems.length > 0 ? `
+    <div class="card">
+      <h3 style="font-size: 16px; margin-bottom: 8px; border-bottom: 1px solid var(--border); padding-bottom:8px;">Bought</h3>
+      ${boughtHTML}
+    </div>
+    ` : ''}
+  `;
+
+  q('#form-add-item').onsubmit = (e) => {
+    e.preventDefault();
+    const name = q('#add-item-name').value;
+    const price = Number(q('#add-item-price').value);
+    if(name && price) {
+      state.list.push({id: generateId(), name, price, by: state.activeUser, done: false, doneBy: null});
+      updateState();
+    }
+  };
+}
+
+function renderBudget() {
+  if (state.budgetTabMode === 'history') return renderHistory();
+  const stats = calcStats();
+  const page = q('#page-budget');
+  
+  let fixedHTML = '';
+  (state.budget.fixed || []).forEach(f => {
+    fixedHTML += `
+      <div class="interactive" style="display:flex; align-items:center; gap:12px; padding:12px 0; border-bottom: 1px solid var(--border);">
+        <div style="width:40px; height:40px; background: var(--surface-soft); border: 1px solid var(--border); border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:20px;">${f.icon}</div>
+        <div style="flex:1; font-weight:500; font-size:15px; color: var(--ink);">${escapeHTML(f.name)}</div>
+        <div style="font-weight:600; color: var(--ink);">${formatMoney(f.amt)}</div>
+      </div>
+    `;
+  });
+
+  page.innerHTML = `
+    <div class="dark-segment">
+      <div class="interactive dark-segment-item active" onclick="switchBudgetMode('current')">Current Month</div>
+      <div class="interactive dark-segment-item" onclick="switchBudgetMode('history')">History</div>
+    </div>
+
+    <div class="card hero-card interactive">
+      <div style="font-size: 14px; color: var(--muted); font-weight:500; text-transform:uppercase; letter-spacing:0.5px;">Total Budget</div>
+      <div style="font-size: 38px; font-weight: 700; margin: 8px 0; color: var(--ink);">${formatMoney(stats.total)}</div>
+      <div class="progress-bg"><div class="progress-fill" style="width: ${stats.progressPercent}%;"></div></div>
+    </div>
+    
+    <div style="display:flex; gap:24px; margin-bottom:32px;">
+       <div class="card interactive" style="flex:1; margin-bottom:0; text-align:center;">
+         <div style="font-size:13px; color: var(--muted); margin-bottom:4px;">Remaining</div>
+         <div style="font-size:20px; font-weight:700; color: var(--ink);">${formatMoney(stats.remaining)}</div>
+       </div>
+       <div class="card interactive" style="flex:1; margin-bottom:0; text-align:center;">
+         <div style="font-size:13px; color: var(--muted); margin-bottom:4px;">After Pending</div>
+         <div style="font-size:20px; font-weight:700; color: var(--ink);">${formatMoney(stats.afterPending)}</div>
+       </div>
+    </div>
+    
+    <div class="card">
+      <h3 style="font-size: 16px; margin-bottom: 12px;">Fixed Costs</h3>
+      ${fixedHTML}
+    </div>
+    
+    <div class="card interactive" style="display:flex; justify-content:space-between; align-items:center;">
+      <div style="font-weight:600; color: var(--ink); font-size:15px;">Savings Target</div>
+      <div style="font-weight:700; color: var(--ink); font-size:18px;">${formatMoney(stats.savings)}</div>
+    </div>
+    
+    <div class="card">
+      <h3 style="font-size: 15px; margin-bottom: 12px;">Breakdown Allocation</h3>
+      <div style="display:flex; flex-direction:column; gap:8px; font-size:14px;">
+        <div style="display:flex; justify-content:space-between; color: var(--ink);">
+           <span><span style="display:inline-block; width:10px; height:10px; border-radius:50%; background:#bfb6a4; margin-right:6px;"></span>Fixed Costs</span>
+           <b style="color: var(--ink);">${formatMoney(stats.fixedTotal)}</b>
+        </div>
+        <div style="display:flex; justify-content:space-between; color: var(--ink);">
+           <span><span style="display:inline-block; width:10px; height:10px; border-radius:50%; background:#8d8d8d; margin-right:6px;"></span>Shopping (Bought + Pending)</span>
+           <b style="color: var(--ink);">${formatMoney(stats.boughtTotal + stats.pendingTotal)}</b>
+        </div>
+        <div style="display:flex; justify-content:space-between; color: var(--ink);">
+           <span><span style="display:inline-block; width:10px; height:10px; border-radius:50%; background:#d66d66; margin-right:6px;"></span>Emergency</span>
+           <b style="color: var(--ink);">${formatMoney(stats.emergTotal)}</b>
+        </div>
+        <div style="display:flex; justify-content:space-between; color: var(--ink);">
+           <span><span style="display:inline-block; width:10px; height:10px; border-radius:50%; background:#e8c886; margin-right:6px;"></span>Savings</span>
+           <b style="color: var(--ink);">${formatMoney(stats.savings)}</b>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderHistory() {
+  const page = q('#page-budget');
+  const targetDateStr = state.historyDate || new Date().toISOString();
+  const targetObj = new Date(targetDateStr);
+  const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  const displayMonth = `${monthNames[targetObj.getMonth()]} ${targetObj.getFullYear()}`;
+  
+  const stats = calcStats(targetDateStr);
+  const ytd = calcYTD(targetDateStr);
+  const actualSaved = stats.savings + stats.remaining;
+  
+  page.innerHTML = `
+    <div class="dark-segment">
+      <div class="interactive dark-segment-item" onclick="switchBudgetMode('current')">Current Month</div>
+      <div class="interactive dark-segment-item active" onclick="switchBudgetMode('history')">History</div>
+    </div>
+    
+    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:24px; padding:0 8px;">
+      <button class="interactive" style="border:none; background: var(--surface-soft); border: 1px solid var(--border); border-radius:50%; width:40px; height:40px; font-size:20px; font-weight:800; color: var(--ink);" onclick="shiftHistoryMonth(-1)">&#8249;</button>
+      <div style="font-weight:700; font-size:20px; color: var(--ink);">${displayMonth}</div>
+      <button class="interactive" style="border:none; background: var(--surface-soft); border: 1px solid var(--border); border-radius:50%; width:40px; height:40px; font-size:20px; font-weight:800; color: var(--ink);" onclick="shiftHistoryMonth(1)">&#8250;</button>
+    </div>
+    
+    <div class="card hero-card interactive">
+      <div style="font-size: 14px; color: var(--muted); font-weight:600; text-transform:uppercase; letter-spacing:0.5px;">Actual Saved</div>
+      <div style="font-size: 38px; font-weight: 700; margin: 8px 0; color: var(--ink);">${formatMoney(actualSaved)}</div>
+      <div style="font-size:12px; color: var(--muted);">Monthly Budget base: ${formatMoney(stats.total)}</div>
+    </div>
+    <div style="display:flex; gap:24px; margin-bottom:32px;">
+       <div class="card interactive" style="flex:1; margin-bottom:0; text-align:center;">
+         <div style="font-size:13px; color: var(--muted); margin-bottom:4px;">Total Spent</div>
+         <div style="font-size:20px; font-weight:700; color: var(--ink);">${formatMoney(stats.totalSpent)}</div>
+       </div>
+       <div class="card interactive" style="flex:1; margin-bottom:0; text-align:center;">
+         <div style="font-size:13px; color: var(--muted); margin-bottom:4px;">Fixed Costs</div>
+         <div style="font-size:20px; font-weight:700; color: var(--ink);">${formatMoney(stats.fixedTotal)}</div>
+       </div>
+    </div>
+    
+    <div class="card">
+      <h3 style="font-size: 13px; margin-bottom: 16px; color: var(--ink); text-transform:uppercase; letter-spacing:1px; font-weight:700;">Year To Date (${targetObj.getFullYear()})</h3>
+      <div style="display:flex; justify-content:space-between; margin-bottom:12px;">
+         <span style="color: var(--muted); font-weight:500;">Cumulative Saved</span>
+         <b style="color: var(--ink); font-size:18px;">${formatMoney(ytd.savingsYTD)}</b>
+      </div>
+      <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+         <span style="color: var(--muted); font-weight:500;">Cumulative Spent</span>
+         <b style="font-size:16px; color: var(--ink);">${formatMoney(ytd.spentYTD)}</b>
+      </div>
+    </div>
+  `;
+}
+
+function renderChat() {
+  const page = q('#page-chat');
+  let chatHTML = '<div class="chat-list">';
+  const chat = state.chat || [];
+
+  if (chat.length === 0) {
+    chatHTML += `<div style="text-align:center; color: var(--muted); margin-top:32px; font-size:14px;">No messages yet. Send text or a photo.</div>`;
+  }
+
+  chat.forEach((msg, idx) => {
+    const isMe = msg.uid === state.activeUser;
+    const userInit = (state.users[msg.uid]?.name || msg.uid).charAt(0).toUpperCase();
+    const safeText = escapeHTML(msg.txt || '');
+    const imgHTML = (msg.imgs || []).map((src, i) => `<img class="chat-img" src="${src}" alt="shared photo ${i + 1}">`).join('');
+    const isLastMine = isMe && idx === chat.length - 1;
+    const seenText = isLastMine ? 'Seen' : '';
+
+    chatHTML += `
+      <div class="chat-row ${isMe ? 'mine' : 'theirs'}">
+        ${isMe ? '' : `<div class="chat-avatar">${escapeHTML(userInit)}</div>`}
+        <div class="chat-bubble ${isMe ? 'mine' : 'theirs'}">
+          ${safeText ? `<div>${safeText}</div>` : ''}
+          ${imgHTML}
+          <div class="chat-meta">${formatChatTime(msg.t)} ${seenText}</div>
+        </div>
+      </div>
+    `;
+  });
+
+  chatHTML += '</div>';
+
+  const previewCount = pendingChatImages.length;
+  const preview = previewCount > 0 ? `<div class="chat-preview">${previewCount} photo${previewCount > 1 ? 's' : ''} ready to send</div>` : '';
+
+  page.innerHTML = `
+    <div class="chat-shell">
+      ${chatHTML}
+      ${preview}
+      <form id="form-chat" class="chat-composer">
+         <label for="chat-image-input" class="chat-icon-btn interactive">📷</label>
+         <input id="chat-image-input" type="file" accept="image/*" multiple style="display:none;">
+         <input type="text" id="chat-input" placeholder="Message" class="input-light" style="flex:1;">
+         <button type="submit" class="btn-dark interactive" style="border-radius:50%; width:46px; height:46px; padding:0; display:flex; align-items:center; justify-content:center;">➤</button>
+      </form>
+    </div>
+  `;
+
+  const chatList = page.querySelector('.chat-list');
+  if (chatList) chatList.scrollTop = chatList.scrollHeight;
+
+  q('#chat-image-input').onchange = async (e) => {
+    const files = Array.from(e.target.files || []);
+    pendingChatImages = [...pendingChatImages, ...files];
+    renderChat();
+  };
+
+  q('#form-chat').onsubmit = async (e) => {
+    e.preventDefault();
+    const txt = (q('#chat-input').value || '').trim();
+    if (!txt && pendingChatImages.length === 0) return;
+    try {
+      const imgs = await uploadChatImages(pendingChatImages);
+      state.chat.push({ id: generateId(), uid: state.activeUser, txt, imgs, t: Date.now() });
+      pendingChatImages = [];
+      updateState();
+    } catch (err) {
+      console.error('Chat image upload failed', err);
+      alert('Photo upload failed. Check Supabase storage settings or try again.');
+    }
+  };
+}
+
+function renderSettings() {
+  const page = q('#page-settings');
+  
+  let fixedHTML = '';
+  (state.budget.fixed || []).forEach((f, idx) => {
+    fixedHTML += `
+      <div style="display:flex; gap:8px; margin-bottom:8px; align-items:center;">
+        <input type="text" value="${escapeHTML(f.icon)}" onchange="updateFixed(${idx}, 'icon', this.value)" class="input-light" style="width:48px; text-align:center; padding:8px;">
+        <input type="text" value="${escapeHTML(f.name)}" onchange="updateFixed(${idx}, 'name', this.value)" class="input-light" style="flex:1; padding:8px;">
+        <input type="number" value="${f.amt}" onchange="updateFixed(${idx}, 'amt', this.value)" class="input-light" style="width:90px; padding:8px;">
+        <button type="button" onclick="delFixed(${idx})" class="interactive" style="border:none;background:none;color: var(--ink);font-size:20px;padding:0 8px;">×</button>
+      </div>
+    `;
+  });
+
+  page.innerHTML = `
+    <div class="card">
+      <h3 style="font-size: 16px; margin-bottom: 12px;">Profiles</h3>
+      <div style="display:flex; flex-direction:column; gap:12px;">
+         <div>
+           <div style="font-size:12px; color: var(--muted); margin-bottom:4px;">Account 1 (Name or Email)</div>
+           <input type="text" id="set-name-a" value="${escapeHTML(state.users.A.name)}" class="input-light" style="width:100%;" placeholder="e.g. your@gmail.com">
+         </div>
+         <div>
+           <div style="font-size:12px; color: var(--muted); margin-bottom:4px;">Account 2 (Name or Email)</div>
+           <input type="text" id="set-name-b" value="${escapeHTML(state.users.B.name)}" class="input-light" style="width:100%;" placeholder="e.g. partner@gmail.com">
+         </div>
+      </div>
+    </div>
+    
+    <div class="card">
+      <h3 style="font-size: 16px; margin-bottom: 12px;">Budget Configuration</h3>
+      <div style="display:flex; flex-direction:column; gap:12px;">
+         <div>
+           <div style="font-size:12px; color: var(--muted); margin-bottom:4px;">Total Monthly Budget (¥)</div>
+           <input type="number" id="set-budget-total" value="${state.budget.total}" class="input-light" style="width:100%;">
+         </div>
+         <div>
+           <div style="font-size:12px; color: var(--muted); margin-bottom:4px;">Savings Target (¥)</div>
+           <input type="number" id="set-budget-savings" value="${state.budget.savings}" class="input-light" style="width:100%;">
+         </div>
+      </div>
+    </div>
+    
+    <div class="card">
+      <h3 style="font-size: 16px; margin-bottom: 12px;">Fixed Costs</h3>
+      ${fixedHTML}
+      <form id="form-add-fixed" style="display:flex; gap:8px; margin-top:16px;">
+        <input type="text" id="add-fixed-icon" placeholder="🏠" required class="input-light" style="width:48px; text-align:center; padding:8px;" value="💵">
+        <input type="text" id="add-fixed-name" placeholder="Name" required class="input-light" style="flex:1; padding:8px;">
+        <input type="number" id="add-fixed-amt" placeholder="¥ Amt" required class="input-light" style="width:90px; padding:8px;">
+        <button type="submit" class="btn-dark interactive" style="padding:0 12px;">Add</button>
+      </form>
+    </div>
+    
+    <button id="btn-save-settings" class="btn-dark interactive" style="width:100%; padding:16px; font-size:16px; margin-top:8px; margin-bottom:32px;">Save Settings</button>
+  `;
+
+  q('#form-add-fixed').onsubmit = (e) => {
+    e.preventDefault();
+    const icon = q('#add-fixed-icon').value || '💵';
+    const name = q('#add-fixed-name').value;
+    const amt = Number(q('#add-fixed-amt').value);
+    if(name && amt) {
+      state.budget.fixed.push({id: generateId(), name, icon, amt});
+      updateState();
+    }
+  };
+
+  q('#btn-save-settings').onclick = () => {
+    state.users.A.name = q('#set-name-a').value || 'Account 1';
+    state.users.B.name = q('#set-name-b').value || 'Account 2';
+    state.budget.total = Number(q('#set-budget-total').value) || 0;
+    state.budget.savings = Number(q('#set-budget-savings').value) || 0;
+    
+    const btn = q('#btn-save-settings');
+    btn.innerHTML = '✓ Saved';
+    btn.style.background = 'var(--success)';
+    localStorage.setItem('fam_v5', JSON.stringify(getPersistedState()));
+    queueRemoteSave();
+    
+    setTimeout(() => {
+      btn.innerHTML = 'Save Settings';
+      btn.style.background = 'var(--success)';
+      updateState();
+    }, 1500);
+  };
+}
+
+window.switchTab = (tab) => {
+  updateState({activeTab: tab});
+};
+window.toggleItem = (id) => {
+  const item = state.list.find(i => i.id === id);
+  if(item) {
+    item.done = !item.done;
+    if(item.done) { item.doneBy = state.activeUser; item.dateBought = new Date().toISOString(); }
+    else { item.doneBy = null; item.dateBought = null; }
+    updateState();
+  }
+};
+window.switchBudgetMode = (mode) => {
+  updateState({budgetTabMode: mode});
+};
+window.shiftHistoryMonth = (dir) => {
+  const d = state.historyDate ? new Date(state.historyDate) : new Date();
+  d.setMonth(d.getMonth() + dir);
+  updateState({historyDate: d.toISOString()});
+};
+function calcYTD(yearStr) {
+  const y = yearStr ? new Date(yearStr).getFullYear() : new Date().getFullYear();
+  let savingsYTD = 0;
+  let spentYTD = 0;
+  
+  for(let m = 0; m < 12; m++) {
+     const dateStr = new Date(y, m, 1).toISOString();
+     const s = calcStats(dateStr);
+     if (y === new Date().getFullYear() && m > new Date().getMonth()) break;
+     savingsYTD += s.savings + s.remaining; 
+     spentYTD += s.totalSpent;
+  }
+  return { savingsYTD, spentYTD };
+}
+window.delItem = (id) => {
+  state.list = state.list.filter(i => i.id !== id);
+  updateState();
+};
+window.updateFixed = (idx, field, val) => {
+  if(field==='amt') val = Number(val);
+  state.budget.fixed[idx][field] = val;
+  updateState();
+};
+window.delFixed = (idx) => {
+  state.budget.fixed.splice(idx, 1);
+  updateState();
+};
+
+
+function initTheme() {
+  const prefersDarkScheme = window.matchMedia('(prefers-color-scheme: dark)');
+  function setTheme(isDark) {
+    if (isDark) {
+      document.documentElement.setAttribute('data-theme', 'dark');
+      if(q('#theme-toggle')) q('#theme-toggle').innerText = '🌙';
+    } else {
+      document.documentElement.removeAttribute('data-theme');
+      if(q('#theme-toggle')) q('#theme-toggle').innerText = '🔆';
+    }
+  }
+  setTheme(prefersDarkScheme.matches);
+  prefersDarkScheme.addEventListener('change', (e) => setTheme(e.matches));
+  
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('#theme-toggle')) {
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        setTheme(!isDark);
+    }
+  });
+}
+initTheme();
+
+// Init
+render();
+initCloud().then(() => {
+  render();
+  cloud.booted = true;
+}).catch((err) => {
+  console.error('Cloud boot failed', err);
+  cloud.status = 'Sync error';
+  renderHeader();
+});
+</script>
+</body>
+</html>

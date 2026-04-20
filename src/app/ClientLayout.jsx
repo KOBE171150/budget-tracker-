@@ -18,6 +18,11 @@ export default function ClientLayout({ children }) {
 
   return (
     <ThemeProvider>
+      <div className="lighting-container">
+        <div className="sun-ray"></div>
+        <div className="ambient-glow-1"></div>
+        <div className="ambient-glow-2"></div>
+      </div>
       <div className="app-container">
         <Header />
         <main>

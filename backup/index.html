@@ -5,138 +5,263 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Family Home App</title>
 <style>
-/* Reset & Base */
+/* ── Design tokens ── */
 :root {
-  --bg-base: #f7f7f7;
+  --bg:          #f5f4f0;
+  --surface:     #ffffff;
+  --surface-2:   #f0eee9;
+  --dark-card:   #1a1a1a;
+  --dark-card-2: #252525;
+  --dark-card-3: #2e2e2e;
+  --ink:         #1a1a1a;
+  --ink-2:       #4a4a4a;
+  --muted:       #9a9a9a;
+  --border:      #e8e6e0;
+  --border-dark: rgba(255,255,255,0.08);
+  --success:     #4caf7d;
+  --danger:      #e05252;
+  /* legacy aliases kept so unchanged JS still works */
+  --bg-base:     #f5f4f0;
   --bg-elevated: #ffffff;
-  --surface: #ffffff;
-  --surface-soft: #f2f2f2;
-  --ink: #111111;
-  --ink-sub: #555555;
-  --muted: #888888;
-  --accent: #111111;
-  --accent-soft: #555555;
-  --danger: #d9534f;
-  --success: #5cb85c;
-  --border: rgba(0,0,0,0.05);
-  --shadow: 0 10px 30px rgba(0,0,0,0.03);
-  --hero-text: #ffffff;
+  --surface-soft:#f0eee9;
+  --accent:      #1a1a1a;
+  --hero-text:   #ffffff;
+  --ink-sub:     #4a4a4a;
+  --shadow:      0 2px 12px rgba(0,0,0,0.06);
 }
-[data-theme="dark"] {
-  --bg-base: #0c0c0c;
-  --bg-elevated: #151515;
-  --surface: #1e1e1e;
-  --surface-soft: #282828;
-  --ink: #ffffff;
-  --ink-sub: #bbbbbb;
-  --muted: #777777;
-  --accent: #ffffff;
-  --accent-soft: #888888;
-  --danger: #ff6b6b;
-  --success: #69dbb6;
-  --border: rgba(255,255,255,0.05);
-  --shadow: 0 10px 30px rgba(0,0,0,0.3);
-  --hero-text: #000000;
-}
-* { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; -webkit-tap-highlight-color: transparent; }
+
+/* ── Reset ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 body {
-  background: var(--bg-base);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+  background: var(--bg);
   color: var(--ink);
   min-height: 100vh;
-  padding-bottom: calc(120px + env(safe-area-inset-bottom, 20px));
-  transition: background-color 0.3s ease, color 0.3s ease;
+  padding-bottom: calc(90px + env(safe-area-inset-bottom, 16px));
 }
-.app-container { max-width: 600px; margin: 0 auto; padding: 20px 16px 12px; }
+h1, h2, h3 { font-weight: 700; letter-spacing: -0.02em; color: var(--ink); }
+
+/* ── Layout ── */
+.app-container {
+  max-width: 390px;
+  margin: 0 auto;
+  padding: 0 16px 12px;
+}
 main { padding-bottom: 8px; }
 
-/* Cards & Components */
-.card {
-  background: var(--surface); border-radius: 24px; border: 1px solid var(--border); box-shadow: var(--shadow);
-  padding: 20px; margin-bottom: 24px; color: var(--ink); transition: 0.3s;
-}
-.hero-card {
-  background: var(--accent); color: var(--hero-text); border-radius: 28px;
-  border: 1px solid var(--border); box-shadow: var(--shadow); padding: 28px;
-}
-.hero-card .home-muted { color: var(--hero-text) !important; opacity: 0.8 !important; }
-.hero-card div { color: var(--hero-text) !important; }
-.interactive { transition: transform 0.2s ease-out, opacity 0.2s; cursor: pointer; }
-.interactive:active { transform: scale(0.98); opacity: 0.9; }
+/* ── Interactive ── */
+.interactive { transition: transform 0.15s ease, opacity 0.15s; cursor: pointer; }
+.interactive:active { transform: scale(0.97); opacity: 0.85; }
 
-/* Inputs & Buttons */
-.input-light {
-  border: 1px solid var(--border); background: var(--surface-soft); border-radius: 14px;
-  padding: 14px; font-size: 15px; outline: none; transition: 0.2s; width: 100%; color: var(--ink);
+/* ── Generic card ── */
+.card {
+  background: var(--surface);
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  padding: 18px;
+  margin-bottom: 12px;
+  color: var(--ink);
 }
-.input-light:focus { border-color: var(--accent); }
+
+/* ── Dark hero card (top summary) ── */
+.hero-card {
+  background: var(--dark-card);
+  border-radius: 24px;
+  border: none;
+  padding: 22px 20px 20px;
+  margin-bottom: 16px;
+  color: #fff;
+  position: relative;
+}
+.hero-card * { color: inherit !important; }
+.hero-card .home-muted { opacity: 0.55 !important; font-size: 12px; }
+
+/* summary card header row */
+.hero-toprow {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 18px;
+}
+.hero-greeting { font-size: 13px; font-weight: 500; opacity: 0.6; }
+.hero-name     { font-size: 15px; font-weight: 700; margin-top: 2px; }
+.hero-bell {
+  width: 36px; height: 36px; border-radius: 50%;
+  background: rgba(255,255,255,0.10);
+  border: 1px solid rgba(255,255,255,0.12);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; flex-shrink: 0;
+}
+.hero-bell svg { width: 18px; height: 18px; stroke: #fff; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.hero-balance  { font-size: 36px; font-weight: 800; letter-spacing: -0.04em; margin-bottom: 4px; }
+.hero-label    { font-size: 12px; opacity: 0.5; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 18px; }
+.hero-substats { display: flex; gap: 0; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 14px; }
+.hero-stat     { flex: 1; }
+.hero-stat + .hero-stat { border-left: 1px solid rgba(255,255,255,0.1); padding-left: 16px; }
+.hero-stat-label { font-size: 11px; opacity: 0.5; margin-bottom: 3px; }
+.hero-stat-val   { font-size: 16px; font-weight: 700; }
+
+/* ── Category 2×2 grid with toggles ── */
+.cat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+.cat-tile {
+  background: var(--dark-card);
+  border-radius: 18px;
+  border: none;
+  padding: 14px;
+  position: relative;
+  min-height: 100px;
+}
+.cat-tile.inactive { background: var(--surface-2); }
+.cat-icon-wrap {
+  width: 36px; height: 36px; border-radius: 10px;
+  background: var(--dark-card-2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 17px; margin-bottom: 10px;
+}
+.cat-tile.inactive .cat-icon-wrap { background: #e2e0da; }
+.cat-label { font-size: 13px; font-weight: 600; color: #fff; }
+.cat-tile.inactive .cat-label { color: var(--ink-2); }
+.cat-amount { font-size: 12px; color: rgba(255,255,255,0.45); margin-top: 2px; }
+.cat-tile.inactive .cat-amount { color: var(--muted); }
+
+/* toggle switch */
+.toggle-wrap { position: absolute; top: 12px; right: 12px; }
+.toggle {
+  width: 30px; height: 17px; border-radius: 9px;
+  background: rgba(255,255,255,0.15);
+  border: 1px solid rgba(255,255,255,0.2);
+  position: relative; cursor: pointer; transition: background 0.2s;
+}
+.toggle.on { background: rgba(255,255,255,0.9); }
+.cat-tile.inactive .toggle { background: #d0cdc6; border-color: #c8c5be; }
+.toggle::after {
+  content: ''; position: absolute; top: 2px; left: 2px;
+  width: 11px; height: 11px; border-radius: 50%;
+  background: #fff; transition: transform 0.2s;
+}
+.toggle.on::after { transform: translateX(13px); background: var(--dark-card); }
+.cat-tile.inactive .toggle::after { background: #fff; }
+
+/* ── Pill filter tabs ── */
+.pill-row { display: flex; gap: 8px; margin-bottom: 16px; }
+.pill {
+  padding: 8px 20px; border-radius: 24px; font-size: 13px; font-weight: 600;
+  border: 1.5px solid var(--border); background: transparent; color: var(--ink-2);
+  cursor: pointer; transition: all 0.15s;
+}
+.pill.active { background: var(--dark-card); color: #fff; border-color: var(--dark-card); }
+
+/* ── Section header ── */
+.section-header { font-size: 14px; font-weight: 700; color: var(--ink); margin-bottom: 10px; }
+
+/* ── List items ── */
+.home-list-item {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 14px;
+}
+.home-list-item:last-child { border-bottom: none; }
+.home-muted { color: var(--muted); font-size: 13px; }
+.home-panel { background: var(--surface); border-radius: 20px; border: 1px solid var(--border); padding: 16px; margin-bottom: 12px; }
+
+/* ── Mini stat cards (2-col) ── */
+.home-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+.home-mini { background: var(--surface); border-radius: 18px; border: 1px solid var(--border); padding: 14px; }
+.home-mini-title { font-size: 12px; color: var(--muted); }
+.home-mini-amount { margin-top: 6px; font-size: 18px; font-weight: 700; color: var(--ink); }
+
+/* ── Progress bar ── */
+.progress-bg { height: 5px; background: rgba(255,255,255,0.12); border-radius: 3px; overflow: hidden; margin-top: 8px; }
+.progress-fill { height: 100%; background: rgba(255,255,255,0.7); border-radius: 3px; transition: width 0.4s; }
+
+/* ── Form elements ── */
+.input-light {
+  border: 1.5px solid var(--border); background: var(--surface-2); border-radius: 12px;
+  padding: 12px 14px; font-size: 14px; outline: none; width: 100%; color: var(--ink);
+  transition: border-color 0.15s;
+}
+.input-light:focus { border-color: var(--dark-card); }
 .input-light::placeholder { color: var(--muted); }
 .btn-dark {
-  background: var(--accent); color: var(--bg-base); border: none; border-radius: 14px;
-  padding: 0 18px; font-size: 15px; font-weight: 700; box-shadow: var(--shadow);
+  background: var(--dark-card); color: #fff; border: none; border-radius: 12px;
+  padding: 0 16px; font-size: 14px; font-weight: 700; cursor: pointer; height: 44px;
 }
-.btn-dark:hover { opacity: 0.9; }
+.btn-dark:active { opacity: 0.85; }
 
-/* Tab Bar */
+/* ── Bottom nav bar ── */
 .tab-bar {
-  position: fixed; bottom: calc(24px + env(safe-area-inset-bottom, 0px));
-  left: 20px; right: 20px; height: 72px; background: var(--surface); border-radius: 36px;
-  border: 1px solid var(--border); box-shadow: var(--shadow); display: flex;
-  justify-content: space-around; align-items: center; padding: 0 12px; z-index: 1000; transition: 0.3s;
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  height: calc(68px + env(safe-area-inset-bottom, 0px));
+  background: #ffffff;
+  border-top: 1px solid var(--border);
+  display: flex; justify-content: space-around; align-items: flex-start;
+  padding: 10px 8px 0;
+  z-index: 1000;
+  max-width: 390px;
+  margin: 0 auto;
 }
 .tab {
-  position: relative; overflow: hidden; color: var(--muted); display: flex; flex-direction: column;
-  align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 600;
-  text-decoration: none; background: transparent; border: none; cursor: pointer;
-  transition: 0.3s; padding: 10px 12px; border-radius: 16px; width: 64px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: transparent; border: none; cursor: pointer;
+  padding: 4px 16px; position: relative;
 }
 .tab span { display: none; }
-.tab svg { width: 24px; height: 24px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.tab.active { color: var(--accent); }
+.tab-icon-wrap {
+  width: 42px; height: 42px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  transition: background 0.15s;
+}
+.tab.active .tab-icon-wrap { background: var(--dark-card); }
+.tab svg { width: 22px; height: 22px; stroke: var(--muted); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: stroke 0.15s; }
+.tab.active svg { stroke: #ffffff; }
 
-.chip { background: var(--surface-soft); color: var(--ink); padding: 8px 20px; border-radius: 24px; font-size: 14px; font-weight: 600; border: 1px solid var(--border); box-shadow: none; }
-.chip.active { background: var(--accent); color: var(--bg-base); border-color: transparent; }
-.progress-bg { height: 8px; background: var(--border); border-radius: 4px; overflow: hidden; margin-top: 6px; }
-.progress-fill { height: 100%; background: var(--hero-text); border-radius: 4px; transition: width 0.4s; }
-.checkbox { width: 24px; height: 24px; border-radius: 8px; border: 2px solid var(--border); display: flex; align-items: center; justify-content: center; color: transparent; font-size: 14px; transition: 0.2s; cursor: pointer; }
-.checkbox.checked { background: var(--accent); border-color: var(--accent); color: var(--bg-base); }
-h1, h2, h3 { color: var(--ink); letter-spacing: -0.02em; font-weight: 700; }
-.bank-top { margin-bottom: 18px; }
-.bank-topbar { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
-.bank-avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--surface); border: 1px solid var(--border); color: var(--ink); display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; box-shadow: var(--shadow); }
-.bank-search { flex: 1; height: 40px; border-radius: 20px; background: var(--surface); border: 1px solid var(--border); color: var(--ink); padding: 0 14px; font-size: 14px; outline: none; box-shadow: var(--shadow); }
+/* ── Dark segment (budget mode) ── */
+.dark-segment { display:flex; background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px; padding: 3px; margin-bottom: 14px; }
+.dark-segment-item { flex:1; text-align:center; padding:8px; border-radius:11px; color: var(--ink-2); font-weight:500; font-size:14px; transition:0.2s; cursor:pointer; }
+.dark-segment-item.active { background: var(--dark-card); color:#fff; font-weight:600; }
+
+/* ── Chip / badge ── */
+.chip { background: var(--surface-2); color: var(--ink); padding: 6px 14px; border-radius: 20px; font-size: 13px; font-weight: 600; border: 1px solid var(--border); }
+.chip.active { background: var(--dark-card); color: #fff; border-color: transparent; }
+
+/* ── Checkbox ── */
+.checkbox { width: 22px; height: 22px; border-radius: 7px; border: 2px solid var(--border); display: flex; align-items: center; justify-content: center; color: transparent; font-size: 13px; transition: 0.15s; cursor: pointer; }
+.checkbox.checked { background: var(--dark-card); border-color: var(--dark-card); color: #fff; }
+
+/* ── Header ── */
+.bank-top { margin-bottom: 14px; padding-top: 14px; }
+.bank-topbar { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+.bank-avatar { width: 34px; height: 34px; border-radius: 50%; background: var(--dark-card); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; flex-shrink: 0; }
+.bank-search { flex: 1; height: 38px; border-radius: 19px; background: var(--surface); border: 1px solid var(--border); color: var(--ink); padding: 0 14px; font-size: 13px; outline: none; }
 .bank-search::placeholder { color: var(--muted); }
-.bank-icon { width: 40px; height: 40px; border-radius: 50%; background: var(--surface); border: 1px solid var(--border); color: var(--ink); display: flex; align-items: center; justify-content: center; font-size: 18px; cursor: pointer; box-shadow: var(--shadow); transition: 0.2s; }
-.bank-icon:active { transform: scale(0.95); }
-.home-wallet { border-radius: 26px; padding: 20px; margin-bottom: 14px; background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow); color: var(--ink); }
-.home-muted { color: var(--muted); font-size:13px; }
-.home-wallet-amount { font-size: 40px; font-weight: 800; letter-spacing: -0.03em; margin: 12px 0 4px; }
-.home-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 14px; }
-.home-mini { border-radius: 18px; padding: 14px; background: var(--surface); border: 1px solid var(--border); color: var(--ink); box-shadow: var(--shadow); }
-.home-mini-title { font-size: 12px; color: var(--muted); }
-.home-mini-amount { margin-top: 8px; font-size: 19px; font-weight: 700; }
-.service-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 14px; }
-.service-tile { border-radius: 18px; padding: 14px; min-height: 82px; background: var(--surface); border: 1px solid var(--border); color: var(--ink); box-shadow: var(--shadow); }
-.service-icon { width: 34px; height: 34px; border-radius: 10px; background: var(--surface-soft); display: flex; align-items: center; justify-content: center; font-size: 16px; margin-bottom: 8px; }
-.home-panel { border-radius: 20px; padding: 16px; margin-bottom: 14px; background: var(--surface); border: 1px solid var(--border); color: var(--ink); box-shadow: var(--shadow); }
-.home-list-item { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
-.home-list-item:last-child { border-bottom: 1px solid var(--border); }
-.dark-segment { display:flex; background: var(--surface-soft); border: 1px solid var(--border); border-radius: 16px; padding: 4px; margin-bottom: 16px; }
-.dark-segment-item { flex: 1; text-align: center; padding: 8px; border-radius: 12px; color: var(--ink-sub); font-weight: 500; font-size: 14px; transition: 0.2s; }
-.dark-segment-item.active { background: var(--accent); color: var(--bg-base); font-weight: 600; box-shadow: var(--shadow); }
-.chat-shell { display:flex; flex-direction:column; height:100%; }
-.chat-list { display:flex; flex-direction:column; gap:10px; margin-bottom:14px; max-height: calc(100vh - 290px); overflow-y:auto; padding-right:4px; }
+.bank-icon { width: 38px; height: 38px; border-radius: 50%; background: var(--surface); border: 1px solid var(--border); color: var(--ink); display: flex; align-items: center; justify-content: center; font-size: 16px; cursor: pointer; transition: 0.15s; flex-shrink: 0; }
+.bank-icon:active { transform: scale(0.93); }
+
+/* ── Service tiles ── */
+.service-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+.service-tile { border-radius: 18px; padding: 14px; min-height: 78px; background: var(--surface); border: 1px solid var(--border); color: var(--ink); }
+.service-icon { width: 32px; height: 32px; border-radius: 9px; background: var(--surface-2); display: flex; align-items: center; justify-content: center; font-size: 15px; margin-bottom: 7px; }
+
+/* ── Chat ── */
+.chat-shell { display:flex; flex-direction:column; }
+.chat-list { display:flex; flex-direction:column; gap:10px; margin-bottom:12px; max-height: calc(100vh - 280px); overflow-y:auto; padding-right:4px; }
 .chat-row { display:flex; align-items:flex-end; gap:8px; }
 .chat-row.mine { justify-content:flex-end; }
 .chat-row.theirs { justify-content:flex-start; }
-.chat-avatar { width:28px; height:28px; border-radius:14px; background: var(--surface); border:1px solid var(--border); color: var(--ink); display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; flex-shrink:0; }
-.chat-bubble { max-width:78%; padding:10px 12px; border-radius:18px; line-height:1.35; font-size:14px; border:1px solid var(--border); box-shadow: var(--shadow); }
-.chat-bubble.mine { background: var(--accent); color: var(--bg-base); border-bottom-right-radius:4px; }
+.chat-avatar { width:26px; height:26px; border-radius:13px; background: var(--dark-card); color:#fff; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700; flex-shrink:0; }
+.chat-bubble { max-width:78%; padding:10px 12px; border-radius:18px; line-height:1.4; font-size:14px; border:1px solid var(--border); }
+.chat-bubble.mine { background: var(--dark-card); color:#fff; border-color:transparent; border-bottom-right-radius:4px; }
 .chat-bubble.theirs { background: var(--surface); color: var(--ink); border-bottom-left-radius:4px; }
-.chat-img { width: 180px; max-width: 100%; border-radius: 12px; display:block; margin-top:8px; border:1px solid var(--border); }
-.chat-meta { margin-top:6px; font-size:11px; color: var(--muted); text-align:right; }
-.chat-composer { display:flex; gap:8px; margin-top:auto; align-items:center; }
-.chat-icon-btn { width:44px; height:44px; border-radius:50%; border:1px solid var(--border); background: var(--surface); color: var(--ink); display:flex; align-items:center; justify-content:center; font-size:17px; cursor:pointer; box-shadow: var(--shadow); }
-.chat-preview { margin-bottom:8px; padding:8px 10px; border-radius:12px; background: var(--surface); border:1px solid var(--border); color: var(--ink); font-size:12px; }
+.chat-img { width:180px; max-width:100%; border-radius:10px; display:block; margin-top:6px; border:1px solid var(--border); }
+.chat-meta { margin-top:4px; font-size:10px; color: var(--muted); text-align:right; }
+.chat-composer { display:flex; gap:8px; align-items:center; }
+.chat-icon-btn { width:42px; height:42px; border-radius:50%; border:1px solid var(--border); background: var(--surface); color: var(--ink); display:flex; align-items:center; justify-content:center; font-size:16px; cursor:pointer; }
+.chat-preview { margin-bottom:8px; padding:8px 10px; border-radius:10px; background: var(--surface); border:1px solid var(--border); color: var(--ink); font-size:12px; }
+
+/* ── home wallet (alias kept for legacy renderHome) ── */
+.home-wallet { display:none; }
+.home-wallet-amount { display:none; }
 </style>
 </head>
 <body>
@@ -152,24 +277,24 @@ h1, h2, h3 { color: var(--ink); letter-spacing: -0.02em; font-weight: 700; }
   </div>
   <div class="tab-bar">
     <button class="tab interactive" data-tab="home" onclick="switchTab('home')">
-      <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
-      <span>Home</span>
-    </button>
-    <button class="tab interactive" data-tab="shopping" onclick="switchTab('shopping')">
-      <svg viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
-      <span>Shop</span>
+      <div class="tab-icon-wrap">
+        <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+      </div>
     </button>
     <button class="tab interactive" data-tab="budget" onclick="switchTab('budget')">
-      <svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
-      <span>Budget</span>
+      <div class="tab-icon-wrap">
+        <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+      </div>
     </button>
-    <button class="tab interactive" data-tab="chat" onclick="switchTab('chat')">
-      <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
-      <span>Chat</span>
+    <button class="tab interactive" data-tab="shopping" onclick="switchTab('shopping')">
+      <div class="tab-icon-wrap">
+        <svg viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
+      </div>
     </button>
     <button class="tab interactive" data-tab="settings" onclick="switchTab('settings')">
-      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
-      <span>Settings</span>
+      <div class="tab-icon-wrap">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"></circle><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"></path></svg>
+      </div>
     </button>
   </div>
 
@@ -413,17 +538,10 @@ function renderHeader() {
     <div class="bank-top">
       <div class="bank-topbar">
         <div class="bank-avatar">${initial}</div>
-        <input class="bank-search" placeholder="Search" />
-        <div class="bank-icon interactive" id="theme-toggle" title="Toggle Theme">🔆</div>
-        <div class="bank-icon">⎘</div>
-        <div class="bank-icon">◌</div>
-      </div>
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-        <div>
-          <div style="font-size:18px; font-weight:700; color: var(--ink);">Family Home</div>
-          <div style="font-size:12px; color: var(--muted);">${escapeHTML(activeName)}</div>
+        <input class="bank-search" placeholder="Search transactions…" />
+        <div class="bank-icon" style="font-size:13px;font-weight:700;cursor:default;opacity:0.5;" title="${cloud.status}">
+          ${cloud.enabled ? '☁' : '○'}
         </div>
-        <div class="chip" style="padding:8px 14px;">${escapeHTML(cloud.status)}</div>
       </div>
     </div>
   `;
@@ -438,120 +556,107 @@ function renderTabs() {
 function renderHome() {
   const stats = calcStats();
   const page = q('#page-home');
-  
-  let currentRem = stats.remaining;
-  let pendingPreviewHTML = '';
-  const pendingItems = (state.list || []).filter(i => !i.done);
-  pendingItems.slice(0, 3).forEach(item => {
-    currentRem -= item.price;
-    pendingPreviewHTML += `
-      <div style="display: flex; justify-content: space-between; font-size: 14px; padding: 10px 0; border-bottom: 1px solid var(--border); align-items:center;">
-        <span style="font-weight:500;">${escapeHTML(item.name)}</span>
-        <div style="text-align:right;">
-          <div>${formatMoney(item.price)}</div>
-          <div style="font-size:11px; color: var(--ink);">After: ${formatMoney(currentRem)}</div>
-        </div>
-      </div>
-    `;
-  });
-  if (pendingItems.length === 0) pendingPreviewHTML = `<div style="color: var(--ink); font-size:13px; padding:8px 0;">No pending items</div>`;
+  const userName = state.users[state.activeUser]?.name || 'There';
+  const firstName = escapeHTML(userName.split(' ')[0]);
 
   const isTargetMonth = (isoStr) => { if(!isoStr) return false; const d = new Date(isoStr); const n = new Date(); return d.getFullYear() === n.getFullYear() && d.getMonth() === n.getMonth(); };
 
-  let boughtHTML = '';
-  const boughtItems = (state.list || []).filter(i => i.done && isTargetMonth(i.dateBought)).slice(-3).reverse();
-  boughtItems.forEach(item => {
-    boughtHTML += `
-      <div style="display: flex; justify-content: space-between; font-size: 14px; padding: 10px 0; border-bottom: 1px solid var(--border);">
-        <span style="color: var(--ink); text-decoration:line-through;">${escapeHTML(item.name)}</span>
-        <span style="color: var(--ink);">${formatMoney(item.price)}</span>
-      </div>
-    `;
-  });
-  if (boughtItems.length === 0) boughtHTML = `<div style="color: var(--ink); font-size:13px; padding:8px 0;">No recently bought items</div>`;
+  const pendingItems = (state.list || []).filter(i => !i.done);
+  const boughtItems  = (state.list || []).filter(i => i.done && isTargetMonth(i.dateBought)).slice(-3).reverse();
 
   let emergHTML = '';
-  const currentEmerg = (state.emerg || []).filter(i => isTargetMonth(i.date));
-  currentEmerg.forEach(item => {
+  (state.emerg || []).filter(i => isTargetMonth(i.date)).forEach(item => {
     emergHTML += `
       <div class="home-list-item">
         <span>${escapeHTML(item.name)} <small class="home-muted">(${escapeHTML(state.users[item.by]?.name || item.by)})</small></span>
-        <span style="color: var(--ink); font-weight:600;">${formatMoney(item.amt)}</span>
-      </div>
-    `;
+        <span style="font-weight:600;">${formatMoney(item.amt)}</span>
+      </div>`;
   });
 
+  const progressPct = stats.total > 0
+    ? Math.min(100, Math.round(((stats.total - stats.remaining) / stats.total) * 100)) : 0;
+
   page.innerHTML = `
-    <div class="home-wallet interactive">
-      <div class="home-muted" style="font-size:14px; font-weight:600;">Wallet</div>
-      <div style="font-size:30px; font-weight:700; margin-top:2px;">Household Budget</div>
-      <div class="home-wallet-amount">${formatMoney(stats.remaining)}</div>
-      <div class="home-muted" style="font-size:13px;">Managed by ${escapeHTML(state.users[state.activeUser]?.name || 'Owner')}</div>
-      <div style="display:flex; justify-content:space-between; margin-top:14px; align-items:center;">
-         <span class="home-muted" style="font-size:13px;">After pending ${formatMoney(stats.afterPending)}</span>
-         <span style="font-size:13px; color: var(--ink);">Saving ${formatMoney(stats.savings)}</span>
+    <!-- Dark summary card -->
+    <div class="hero-card interactive">
+      <div class="hero-toprow">
+        <div>
+          <div class="hero-greeting">Good day,</div>
+          <div class="hero-name">${firstName}</div>
+        </div>
+        <div class="hero-bell">
+          <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+        </div>
       </div>
-    </div>
-    
-    <div class="home-grid-2">
-      <div class="home-mini interactive">
-        <div class="home-mini-title">Spending</div>
-        <div class="home-mini-amount">${formatMoney(stats.totalSpent)}</div>
-      </div>
-      <div class="home-mini interactive">
-        <div class="home-mini-title">Cash Back / Save</div>
-        <div class="home-mini-amount" style="color: var(--ink);">${formatMoney(stats.savings)}</div>
+      <div class="hero-balance">${formatMoney(stats.remaining)}</div>
+      <div class="hero-label">Available Balance</div>
+      <div class="progress-bg"><div class="progress-fill" style="width:${progressPct}%"></div></div>
+      <div class="hero-substats" style="margin-top:14px;">
+        <div class="hero-stat">
+          <div class="hero-stat-label">Monthly Budget</div>
+          <div class="hero-stat-val">${formatMoney(stats.total)}</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-label">Total Spent</div>
+          <div class="hero-stat-val">${formatMoney(stats.totalSpent)}</div>
+        </div>
       </div>
     </div>
 
-    <div class="service-grid">
-      <div class="service-tile interactive">
-        <div class="service-icon">🎓</div>
-        <div style="font-size:16px; font-weight:600;">Tips & Training</div>
+    <!-- Quick stats -->
+    <div class="home-grid-2">
+      <div class="home-mini interactive">
+        <div class="home-mini-title">After Pending</div>
+        <div class="home-mini-amount">${formatMoney(stats.afterPending)}</div>
       </div>
-      <div class="service-tile interactive">
-        <div class="service-icon">▦</div>
-        <div style="font-size:16px; font-weight:600;">All Services</div>
+      <div class="home-mini interactive">
+        <div class="home-mini-title">Savings Target</div>
+        <div class="home-mini-amount">${formatMoney(stats.savings)}</div>
       </div>
     </div>
-    
-    <div class="home-panel interactive">
-      <h3 style="font-size: 15px; margin-bottom: 6px; color: var(--ink);">Pending Shopping</h3>
-      ${pendingItems.length === 0 ? `<div class="home-muted" style="font-size:13px; padding:8px 0;">No pending items</div>` : pendingItems.slice(0, 3).map(item => `
-        <div class="home-list-item">
-          <span style="font-weight:500;">${escapeHTML(item.name)}</span>
-          <span>${formatMoney(item.price)}</span>
-        </div>
-      `).join('')}
-    </div>
-    
-    <div class="home-panel interactive">
-      <h3 style="font-size: 15px; margin-bottom: 6px; color: var(--ink);">Recently Bought</h3>
-      ${boughtItems.length === 0 ? `<div class="home-muted" style="font-size:13px; padding:8px 0;">No recently bought items</div>` : boughtItems.map(item => `
-        <div class="home-list-item">
-          <span class="home-muted" style="text-decoration:line-through;">${escapeHTML(item.name)}</span>
-          <span class="home-muted">${formatMoney(item.price)}</span>
-        </div>
-      `).join('')}
-    </div>
-    
+
+    <!-- Pending shopping -->
     <div class="home-panel">
-      <h3 style="font-size: 15px; margin-bottom: 6px; color: var(--ink);">Emergency / Unplanned</h3>
-      ${emergHTML}
-      <form id="form-emerg" style="display: flex; gap: 8px; margin-top: 16px;">
-        <input type="text" id="emerg-name" placeholder="E.g. Doctor" required class="input-light" style="flex: 1;">
-        <input type="number" id="emerg-amt" placeholder="¥ Amount" required class="input-light" style="width: 100px;">
+      <div class="section-header">Pending Shopping</div>
+      ${pendingItems.length === 0
+        ? `<div class="home-muted" style="padding:6px 0;">No pending items</div>`
+        : pendingItems.slice(0, 4).map(item => `
+            <div class="home-list-item">
+              <span style="font-weight:500;font-size:14px;">${escapeHTML(item.name)}</span>
+              <span style="font-size:14px;color:var(--ink-2);">${formatMoney(item.price)}</span>
+            </div>`).join('')}
+    </div>
+
+    <!-- Recently bought -->
+    <div class="home-panel">
+      <div class="section-header">Recently Bought</div>
+      ${boughtItems.length === 0
+        ? `<div class="home-muted" style="padding:6px 0;">Nothing this month yet</div>`
+        : boughtItems.map(item => `
+            <div class="home-list-item">
+              <span style="text-decoration:line-through;color:var(--muted);font-size:14px;">${escapeHTML(item.name)}</span>
+              <span style="color:var(--muted);font-size:14px;">${formatMoney(item.price)}</span>
+            </div>`).join('')}
+    </div>
+
+    <!-- Emergency -->
+    <div class="home-panel">
+      <div class="section-header">Emergency / Unplanned</div>
+      ${emergHTML || `<div class="home-muted" style="padding:6px 0;">No unplanned expenses</div>`}
+      <form id="form-emerg" style="display:flex;gap:8px;margin-top:14px;">
+        <input type="text" id="emerg-name" placeholder="e.g. Doctor" required class="input-light" style="flex:1;">
+        <input type="number" id="emerg-amt" placeholder="¥ Amt" required class="input-light" style="width:90px;">
         <button type="submit" class="btn-dark interactive">Add</button>
       </form>
     </div>
   `;
-  
+
   q('#form-emerg').onsubmit = (e) => {
     e.preventDefault();
     const name = q('#emerg-name').value;
-    const amt = Number(q('#emerg-amt').value);
-    if(name && amt) {
-      state.emerg.push({id: generateId(), name, amt, date: new Date().toISOString(), by: state.activeUser});
+    const amt  = Number(q('#emerg-amt').value);
+    if (name && amt) {
+      state.emerg.push({ id: generateId(), name, amt, date: new Date().toISOString(), by: state.activeUser });
       updateState();
     }
   };
@@ -638,72 +743,77 @@ function renderShopping() {
 function renderBudget() {
   if (state.budgetTabMode === 'history') return renderHistory();
   const stats = calcStats();
-  const page = q('#page-budget');
-  
-  let fixedHTML = '';
-  (state.budget.fixed || []).forEach(f => {
-    fixedHTML += `
-      <div class="interactive" style="display:flex; align-items:center; gap:12px; padding:12px 0; border-bottom: 1px solid var(--border);">
-        <div style="width:40px; height:40px; background: var(--surface-soft); border: 1px solid var(--border); border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:20px;">${f.icon}</div>
-        <div style="flex:1; font-weight:500; font-size:15px; color: var(--ink);">${escapeHTML(f.name)}</div>
-        <div style="font-weight:600; color: var(--ink);">${formatMoney(f.amt)}</div>
+  const page  = q('#page-budget');
+
+  // Build 2×2 category grid from fixed costs + built-in categories
+  const catDefs = [
+    { key: 'fixed',    icon: '🏠', label: 'Fixed',    amt: stats.fixedTotal,   active: true  },
+    { key: 'shopping', icon: '🛒', label: 'Shopping', amt: stats.boughtTotal,  active: true  },
+    { key: 'emerg',    icon: '⚡', label: 'Emergency',amt: stats.emergTotal,   active: stats.emergTotal > 0 },
+    { key: 'savings',  icon: '💰', label: 'Savings',  amt: stats.savings,      active: true  },
+  ];
+
+  const catGrid = catDefs.map(c => `
+    <div class="cat-tile interactive ${c.active ? '' : 'inactive'}">
+      <div class="toggle-wrap">
+        <div class="toggle ${c.active ? 'on' : ''}"></div>
       </div>
-    `;
-  });
+      <div class="cat-icon-wrap">${c.icon}</div>
+      <div class="cat-label">${c.label}</div>
+      <div class="cat-amount">${formatMoney(c.amt)}</div>
+    </div>`).join('');
+
+  // Fixed cost detail list
+  const fixedList = (state.budget.fixed || []).map(f => `
+    <div class="home-list-item">
+      <span style="display:flex;align-items:center;gap:8px;font-size:14px;">
+        <span style="font-size:17px;">${f.icon}</span>${escapeHTML(f.name)}
+      </span>
+      <span style="font-weight:600;font-size:14px;">${formatMoney(f.amt)}</span>
+    </div>`).join('') || `<div class="home-muted" style="padding:6px 0;">No fixed costs added</div>`;
 
   page.innerHTML = `
-    <div class="dark-segment">
-      <div class="interactive dark-segment-item active" onclick="switchBudgetMode('current')">Current Month</div>
-      <div class="interactive dark-segment-item" onclick="switchBudgetMode('history')">History</div>
+    <!-- Pill filter tabs -->
+    <div class="pill-row">
+      <button class="pill active interactive" onclick="switchBudgetMode('current')">Overview</button>
+      <button class="pill interactive" onclick="switchBudgetMode('history')">History</button>
     </div>
 
-    <div class="card hero-card interactive">
-      <div style="font-size: 14px; color: var(--muted); font-weight:500; text-transform:uppercase; letter-spacing:0.5px;">Total Budget</div>
-      <div style="font-size: 38px; font-weight: 700; margin: 8px 0; color: var(--ink);">${formatMoney(stats.total)}</div>
-      <div class="progress-bg"><div class="progress-fill" style="width: ${stats.progressPercent}%;"></div></div>
-    </div>
-    
-    <div style="display:flex; gap:24px; margin-bottom:32px;">
-       <div class="card interactive" style="flex:1; margin-bottom:0; text-align:center;">
-         <div style="font-size:13px; color: var(--muted); margin-bottom:4px;">Remaining</div>
-         <div style="font-size:20px; font-weight:700; color: var(--ink);">${formatMoney(stats.remaining)}</div>
-       </div>
-       <div class="card interactive" style="flex:1; margin-bottom:0; text-align:center;">
-         <div style="font-size:13px; color: var(--muted); margin-bottom:4px;">After Pending</div>
-         <div style="font-size:20px; font-weight:700; color: var(--ink);">${formatMoney(stats.afterPending)}</div>
-       </div>
-    </div>
-    
-    <div class="card">
-      <h3 style="font-size: 16px; margin-bottom: 12px;">Fixed Costs</h3>
-      ${fixedHTML}
-    </div>
-    
-    <div class="card interactive" style="display:flex; justify-content:space-between; align-items:center;">
-      <div style="font-weight:600; color: var(--ink); font-size:15px;">Savings Target</div>
-      <div style="font-weight:700; color: var(--ink); font-size:18px;">${formatMoney(stats.savings)}</div>
-    </div>
-    
-    <div class="card">
-      <h3 style="font-size: 15px; margin-bottom: 12px;">Breakdown Allocation</h3>
-      <div style="display:flex; flex-direction:column; gap:8px; font-size:14px;">
-        <div style="display:flex; justify-content:space-between; color: var(--ink);">
-           <span><span style="display:inline-block; width:10px; height:10px; border-radius:50%; background:#bfb6a4; margin-right:6px;"></span>Fixed Costs</span>
-           <b style="color: var(--ink);">${formatMoney(stats.fixedTotal)}</b>
+    <!-- Dark summary card -->
+    <div class="hero-card interactive" style="margin-bottom:16px;">
+      <div class="hero-greeting">This Month</div>
+      <div class="hero-balance" style="margin-top:6px;">${formatMoney(stats.remaining)}</div>
+      <div class="hero-label">Remaining</div>
+      <div class="progress-bg"><div class="progress-fill" style="width:${stats.progressPercent}%"></div></div>
+      <div class="hero-substats" style="margin-top:14px;">
+        <div class="hero-stat">
+          <div class="hero-stat-label">Budget</div>
+          <div class="hero-stat-val">${formatMoney(stats.total)}</div>
         </div>
-        <div style="display:flex; justify-content:space-between; color: var(--ink);">
-           <span><span style="display:inline-block; width:10px; height:10px; border-radius:50%; background:#8d8d8d; margin-right:6px;"></span>Shopping (Bought + Pending)</span>
-           <b style="color: var(--ink);">${formatMoney(stats.boughtTotal + stats.pendingTotal)}</b>
-        </div>
-        <div style="display:flex; justify-content:space-between; color: var(--ink);">
-           <span><span style="display:inline-block; width:10px; height:10px; border-radius:50%; background:#d66d66; margin-right:6px;"></span>Emergency</span>
-           <b style="color: var(--ink);">${formatMoney(stats.emergTotal)}</b>
-        </div>
-        <div style="display:flex; justify-content:space-between; color: var(--ink);">
-           <span><span style="display:inline-block; width:10px; height:10px; border-radius:50%; background:#e8c886; margin-right:6px;"></span>Savings</span>
-           <b style="color: var(--ink);">${formatMoney(stats.savings)}</b>
+        <div class="hero-stat">
+          <div class="hero-stat-label">Spent</div>
+          <div class="hero-stat-val">${formatMoney(stats.totalSpent)}</div>
         </div>
       </div>
+    </div>
+
+    <!-- 2×2 category grid -->
+    <div class="section-header">Categories</div>
+    <div class="cat-grid">${catGrid}</div>
+
+    <!-- Fixed cost breakdown -->
+    <div class="home-panel">
+      <div class="section-header">Fixed Costs</div>
+      ${fixedList}
+    </div>
+
+    <!-- After-pending card -->
+    <div class="home-panel interactive" style="display:flex;justify-content:space-between;align-items:center;">
+      <div>
+        <div class="section-header" style="margin-bottom:2px;">After Pending</div>
+        <div class="home-muted">If all list items bought</div>
+      </div>
+      <div style="font-size:20px;font-weight:800;color:var(--ink);">${formatMoney(stats.afterPending)}</div>
     </div>
   `;
 }
@@ -720,9 +830,9 @@ function renderHistory() {
   const actualSaved = stats.savings + stats.remaining;
   
   page.innerHTML = `
-    <div class="dark-segment">
-      <div class="interactive dark-segment-item" onclick="switchBudgetMode('current')">Current Month</div>
-      <div class="interactive dark-segment-item active" onclick="switchBudgetMode('history')">History</div>
+    <div class="pill-row">
+      <button class="pill interactive" onclick="switchBudgetMode('current')">Overview</button>
+      <button class="pill active interactive" onclick="switchBudgetMode('history')">History</button>
     </div>
     
     <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:24px; padding:0 8px;">
@@ -971,28 +1081,6 @@ window.delFixed = (idx) => {
 };
 
 
-function initTheme() {
-  const prefersDarkScheme = window.matchMedia('(prefers-color-scheme: dark)');
-  function setTheme(isDark) {
-    if (isDark) {
-      document.documentElement.setAttribute('data-theme', 'dark');
-      if(q('#theme-toggle')) q('#theme-toggle').innerText = '🌙';
-    } else {
-      document.documentElement.removeAttribute('data-theme');
-      if(q('#theme-toggle')) q('#theme-toggle').innerText = '🔆';
-    }
-  }
-  setTheme(prefersDarkScheme.matches);
-  prefersDarkScheme.addEventListener('change', (e) => setTheme(e.matches));
-  
-  document.addEventListener('click', (e) => {
-    if (e.target.closest('#theme-toggle')) {
-        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-        setTheme(!isDark);
-    }
-  });
-}
-initTheme();
 
 // Init
 render();

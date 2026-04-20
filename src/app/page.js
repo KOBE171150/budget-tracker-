@@ -34,12 +34,17 @@ export default function Home() {
   return (
     <>
       <div className="home-wallet interactive">
-        <div className="home-muted" style={{fontSize:14, fontWeight:600}}>Wallet</div>
-        <div style={{fontSize:30, fontWeight:700, margin: '2px 0 4px', letterSpacing: '-0.03em'}}>{formatMoney(stats.remaining)}</div>
-        <div className="home-muted" style={{fontSize:13}}>Managed by {users[activeUser]?.name || activeUser}</div>
-        <div style={{display:'flex', justifyContent:'space-between', marginTop:14, alignItems:'center'}}>
-           <span className="home-muted" style={{fontSize:13}}>After pending {formatMoney(stats.afterPending)}</span>
-           <span style={{fontSize:13, color: 'var(--ink)'}}>Saving {formatMoney(stats.savings)}</span>
+        <div style={{fontSize:13, color:'rgba(255,255,255,0.5)', fontWeight:500, marginBottom:8}}>Total Balance</div>
+        <div style={{fontSize:36, fontWeight:800, color:'#fff', letterSpacing:'-0.03em', marginBottom:18}}>{formatMoney(stats.remaining)}</div>
+        <div style={{display:'grid', gridTemplateColumns:'1fr 1fr', gap:10}}>
+          <div style={{background:'rgba(255,255,255,0.08)', borderRadius:14, padding:'12px 14px'}}>
+            <div style={{fontSize:11, color:'rgba(255,255,255,0.45)', marginBottom:4}}>After Pending</div>
+            <div style={{fontSize:15, fontWeight:700, color:'#fff'}}>{formatMoney(stats.afterPending)}</div>
+          </div>
+          <div style={{background:'rgba(255,255,255,0.08)', borderRadius:14, padding:'12px 14px'}}>
+            <div style={{fontSize:11, color:'rgba(255,255,255,0.45)', marginBottom:4}}>Saving</div>
+            <div style={{fontSize:15, fontWeight:700, color:'#fff'}}>{formatMoney(stats.savings)}</div>
+          </div>
         </div>
       </div>
       
@@ -54,16 +59,6 @@ export default function Home() {
         </div>
       </div>
 
-      <div className="service-grid">
-        <div className="service-tile interactive">
-          <div className="service-icon">🎓</div>
-          <div style={{fontSize:16, fontWeight:600}}>Tips & Training</div>
-        </div>
-        <div className="service-tile interactive">
-          <div className="service-icon">▦</div>
-          <div style={{fontSize:16, fontWeight:600}}>All Services</div>
-        </div>
-      </div>
       
       <Link href="/shop" style={{textDecoration:'none', display:'block'}}>
         <div className="home-panel interactive">
